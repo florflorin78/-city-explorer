@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 db-mare.json
+
+server/.env
+server/node_modules

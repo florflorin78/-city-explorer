@@ -4,6 +4,7 @@ import { getNevizitate, totalZile } from './utils/destinatii.js'
 import Rezumat from './components/Rezumat.jsx'
 import FormularDestinatie from './components/FormularDestinatie.jsx'
 import Cautare from './components/Cautare.jsx'
+import PanouStatistici from './components/PanouStatistici.jsx'
 import ListaDestinatii from './components/ListaDestinatii.jsx'
 import './App.css'
 
@@ -13,16 +14,11 @@ export default function App() {
   const [eroare, setEroare] = useState(null)
   const [seTrimite, setSeTrimite] = useState(false)
   const [cautare, setCautare] = useState('')
-  const [pagina, setPagina] = useState(1)
-  const [totalPagini, setTotalPagini] = useState(1)
 
-  // 1b, 5c: 
   useEffect(() => {
     async function incarca() {
       try {
-        const rezultat = await getDestinatii(pagina)
-        setDestinatii(rezultat.data)
-        setTotalPagini(rezultat.pages)
+        setDestinatii(await getDestinatii())
       } catch (err) {
         setEroare(err.message)
       } finally {
@@ -31,9 +27,8 @@ export default function App() {
     }
 
     incarca()
-  }, [pagina])
+  }, [])
 
-  // 1c: 
   async function handleToggle(id) {
     const curenta = destinatii.find((d) => d.id === id)
 
@@ -45,7 +40,6 @@ export default function App() {
     }
   }
 
-  // 2: 
   async function handleAdd(destinatie) {
     setSeTrimite(true)
 
@@ -79,9 +73,9 @@ export default function App() {
     )
   }
 
+  // rezumatul se calculeaza pe toate destinatiile, nu doar pe cele filtrate
   const nevizitate = getNevizitate(destinatii)
 
-  // 3b: 
   const text = cautare.trim().toLowerCase()
   const afisate = destinatii.filter(
     (d) =>
@@ -99,8 +93,8 @@ export default function App() {
       />
       <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
       <Cautare valoare={cautare} onChange={setCautare} />
+      <PanouStatistici />
 
-      {/* 3c: */}
       {destinatii.length === 0 && (
         <p className="gol">Nu există nicio destinație. Adaugă prima din formular.</p>
       )}
@@ -110,25 +104,6 @@ export default function App() {
       {afisate.length > 0 && (
         <ListaDestinatii destinatii={afisate} onToggle={handleToggle} />
       )}
-
-      {/* 5c: */}
-      <div className="paginare">
-        <button
-          type="button"
-          onClick={() => setPagina((p) => p - 1)}
-          disabled={pagina === 1}
-        >
-          Înapoi
-        </button>
-        <span>pagina {pagina} din {totalPagini}</span>
-        <button
-          type="button"
-          onClick={() => setPagina((p) => p + 1)}
-          disabled={pagina === totalPagini}
-        >
-          Înainte
-        </button>
-      </div>
     </main>
   )
 }

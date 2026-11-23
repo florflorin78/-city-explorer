@@ -1,8 +1,7 @@
-const API_URL = 'http://localhost:3001'
+const API_URL = 'http://localhost:3000/api'
 
-// 5c:
-export async function getDestinatii(pagina = 1) {
-  const response = await fetch(`${API_URL}/destinatii?_page=${pagina}&_per_page=20`)
+export async function getDestinatii() {
+  const response = await fetch(`${API_URL}/destinatii`)
 
   if (!response.ok) {
     throw new Error(`Serverul a răspuns cu ${response.status}`)

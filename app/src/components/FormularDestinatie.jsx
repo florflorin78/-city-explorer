@@ -2,7 +2,6 @@ import { useState } from 'react'
 
 const VALORI_INITIALE = { oras: '', tara: '', zile: '' }
 
-// Intoarce un obiect cu mesaje; un camp corect nu apare in obiect.
 function valideaza(valori) {
   const erori = {}
 
@@ -48,7 +47,7 @@ export default function FormularDestinatie({ onAdd, seTrimite }) {
       vizitat: false,
     })
 
-    // câmpurile se golesc doar dacă adăugarea a reușit
+    // golesc campurile doar daca s-a salvat
     if (salvata) {
       setValori(VALORI_INITIALE)
     }
