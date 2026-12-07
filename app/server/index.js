@@ -4,6 +4,8 @@ import { pool } from './db.js'
 import { jurnal } from './jurnal.js'
 import statistici from './rute/statistici.js'
 import jurnalRuta from './rute/jurnal.js'
+import auth from './rute/auth.js'
+import { cereToken } from './autentificare.js'
 
 const app = express()
 
@@ -12,6 +14,8 @@ app.use((req, res, next) => { console.log(req.method, req.originalUrl); next() }
 app.use(jurnal)
 app.use(cors())
 app.use(express.json())
+
+app.use('/api/auth', auth)
 
 // id trebuie string si vizitat boolean, mysql le da ca numar si 0/1
 function formateaza(d) {
@@ -41,7 +45,7 @@ app.get('/api/destinatii', async (req, res) => {
   res.json(randuri.map(formateaza))
 })
 
-app.post('/api/destinatii', async (req, res) => {
+app.post('/api/destinatii', cereToken, async (req, res) => {
   const { oras, tara, zile } = req.body
 
   // validare si pe server
@@ -67,7 +71,7 @@ app.post('/api/destinatii', async (req, res) => {
   })
 })
 
-app.patch('/api/destinatii/:id', async (req, res) => {
+app.patch('/api/destinatii/:id', cereToken, async (req, res) => {
   const id = Number(req.params.id)
   const { vizitat } = req.body
 
@@ -91,6 +95,19 @@ app.patch('/api/destinatii/:id', async (req, res) => {
   )
 
   res.json(formateaza(randuri[0]))
+})
+
+app.delete('/api/destinatii/:id', cereToken, async (req, res) => {
+  const [rezultat] = await pool.query('DELETE FROM destinatii WHERE id = ?', [
+    Number(req.params.id),
+  ])
+
+  // DELETE pe un id care nu exista nu da eroare, dar nu sterge nimic
+  if (rezultat.affectedRows === 0) {
+    return res.status(404).json({ eroare: 'Destinația nu există.' })
+  }
+
+  res.status(204).end()
 })
 
 app.use('/api/statistici', statistici)
